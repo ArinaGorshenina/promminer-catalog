@@ -1765,7 +1765,7 @@ function initMobileMenuFilter() {
     let currentFilterType = '';
 
     // Сохраненные фильтры
-    let savedMobileFilters = [];let appliedMobileFilters = [];
+    let savedMobileFilters = []; let appliedMobileFilters = [];
 
     // Временные фильтры для подменю
     let tempSubMenuFilters = [];
@@ -1774,14 +1774,14 @@ function initMobileMenuFilter() {
     let shouldResetOnClose = false;
 
     // 🔥 ГЕТТЕР для доступа к применённым фильтрам из других функций
-window.getAppliedMobileFilters = () => appliedMobileFilters;
+    window.getAppliedMobileFilters = () => appliedMobileFilters;
 
     function updateMobileButtonsState() {
-         const filterBtn = document.getElementById('openMobileFilters');
-    const hasFilters = appliedMobileFilters && appliedMobileFilters.length > 0;
-    if (filterBtn) {
-        filterBtn.classList.toggle('active', hasFilters);
-    }
+        const filterBtn = document.getElementById('openMobileFilters');
+        const hasFilters = appliedMobileFilters && appliedMobileFilters.length > 0;
+        if (filterBtn) {
+            filterBtn.classList.toggle('active', hasFilters);
+        }
     }
 
     function limitMobileCheckboxes() {
@@ -1846,7 +1846,7 @@ window.getAppliedMobileFilters = () => appliedMobileFilters;
                 resetButton.id = 'resetAllFiltersMobile';
                 resetButton.innerHTML = `<p class="cp-filter-active">Сбросить всё</p><img src="assets/images/catalog/catalog-page/sbros.svg" alt="reset">`;
                 mainActiveContainer.appendChild(resetButton);
-                document.getElementById('resetAllFiltersMobile')?.addEventListener('click', resetAllFilters);
+                document.getElementById('resetAllFiltersMobile')?.addEventListener('click', resetAllFiltersTopMenu);
             }
             mainActiveContainer.querySelectorAll('.remove-filter-mobile').forEach(btn => {
                 btn.removeEventListener('click', handleRemoveClick);
@@ -2014,39 +2014,49 @@ window.getAppliedMobileFilters = () => appliedMobileFilters;
         updateMobileActiveFiltersDisplay();
         updateMobileButtonsState();
     }
-function applyFiltersToSystem() {
-    // Фиксируем применённые фильтры из черновика
-    appliedMobileFilters = savedMobileFilters.map(f => ({ ...f }));
+    function applyFiltersToSystem() {
+        // Фиксируем применённые фильтры из черновика
+        appliedMobileFilters = savedMobileFilters.map(f => ({ ...f }));
 
-    if (typeof activeFilters !== 'undefined') {
-        activeFilters.length = 0;
-        appliedMobileFilters.forEach(filter => { activeFilters.push({ ...filter }); });
-        syncDesktopCheckboxesWithFilters();
-        if (typeof updateActiveFiltersDisplay === 'function') { updateActiveFiltersDisplay(); }
-    }
+        if (typeof activeFilters !== 'undefined') {
+            activeFilters.length = 0;
+            appliedMobileFilters.forEach(filter => { activeFilters.push({ ...filter }); });
+            syncDesktopCheckboxesWithFilters();
+            if (typeof updateActiveFiltersDisplay === 'function') { updateActiveFiltersDisplay(); }
+        }
         // Оповещаем об изменении применённых фильтров
-    document.dispatchEvent(new CustomEvent('mobileFiltersApplied'));
-}
-window.applyMobileFilters = function() {
-    applyFiltersToSystem();
-    updateMobileButtonsState();
-    filtersSnapshot = savedMobileFilters.map(f => ({ ...f }));
-    if (typeof window.updateMobileFilterButtons === 'function') {
-        window.updateMobileFilterButtons();
+        document.dispatchEvent(new CustomEvent('mobileFiltersApplied'));
     }
-};
+    window.applyMobileFilters = function () {
+        applyFiltersToSystem();
+        updateMobileButtonsState();
+        filtersSnapshot = savedMobileFilters.map(f => ({ ...f }));
+        if (typeof window.updateMobileFilterButtons === 'function') {
+            window.updateMobileFilterButtons();
+        }
+    };
+
     function resetAllFilters() {
-    savedMobileFilters = [];
-    appliedMobileFilters = []; // сбрасываем и применённые
-    tempSubMenuFilters = [];
-    document.querySelectorAll('.alg-checkbox-mobile, .coin-checkbox-mobile, .brand-checkbox-mobile, .special-checkbox-mobile, .condition-checkbox-mobile, .toggle-filter').forEach(cb => { cb.checked = false; });
-    if (isFilterOpen && currentFilterContainer) { syncSubMenuCheckboxes(); }
-    resetAllRangeSliders(); resetAllSwitches();
-    updateMobileActiveFiltersDisplay(); updateMobileButtonsState();
-    if (typeof window.updateMobileFilterButtons === 'function') {
-        window.updateMobileFilterButtons();
+        savedMobileFilters = [];
+        appliedMobileFilters = []; // сбрасываем и применённые
+        tempSubMenuFilters = [];
+        document.querySelectorAll('.alg-checkbox-mobile, .coin-checkbox-mobile, .brand-checkbox-mobile, .special-checkbox-mobile, .condition-checkbox-mobile, .toggle-filter').forEach(cb => { cb.checked = false; });
+        if (isFilterOpen && currentFilterContainer) { syncSubMenuCheckboxes(); }
+        resetAllRangeSliders(); resetAllSwitches();
+        updateMobileActiveFiltersDisplay(); updateMobileButtonsState();
+        if (typeof window.updateMobileFilterButtons === 'function') {
+            window.updateMobileFilterButtons();
+        }
     }
-}
+      function resetAllFiltersTopMenu() {
+        savedMobileFilters = [];
+        tempSubMenuFilters = [];
+        document.querySelectorAll('.alg-checkbox-mobile, .coin-checkbox-mobile, .brand-checkbox-mobile, .special-checkbox-mobile, .condition-checkbox-mobile, .toggle-filter').forEach(cb => { cb.checked = false; });
+        if (isFilterOpen && currentFilterContainer) { syncSubMenuCheckboxes(); }
+        resetAllRangeSliders(); resetAllSwitches();
+        updateMobileActiveFiltersDisplay(); updateMobileButtonsState();
+      
+    }
 
     function resetAllRangeSliders() {
         const rangeContainers = document.querySelectorAll('#mobileMenuFilter .range-slider-container');
@@ -2177,17 +2187,17 @@ window.applyMobileFilters = function() {
 
     function closeMenu(isReset = false) {
         if (isReset) {
-        resetAllFilters();
-    } else {
-        // Откатываем черновик к снимку, применённые не трогаем
-        savedMobileFilters = filtersSnapshot.map(f => ({ ...f }));
-        syncMainMenuCheckboxes();
-        restoreSlidersFromFilters();
-        updateMobileActiveFiltersDisplay();
-        if (typeof window.updateMobileFilterButtons === 'function') {
-            window.updateMobileFilterButtons();
+            resetAllFilters();
+        } else {
+            // Откатываем черновик к снимку, применённые не трогаем
+            savedMobileFilters = filtersSnapshot.map(f => ({ ...f }));
+            syncMainMenuCheckboxes();
+            restoreSlidersFromFilters();
+            updateMobileActiveFiltersDisplay();
+            if (typeof window.updateMobileFilterButtons === 'function') {
+                window.updateMobileFilterButtons();
+            }
         }
-    }
         isMenuOpen = false;
         isFilterOpen = false;
         tempSubMenuFilters = [];
@@ -2444,10 +2454,10 @@ window.applyMobileFilters = function() {
         mobileMenuSbros.addEventListener('click', () => {
             resetAllFilters();
             closeMenu(true); // Закрываем без дополнительного сброса
-             // 🔥 Фиксируем сброс в appliedMobileFilters
-    if (typeof window.applyMobileFilters === 'function') {
-        window.applyMobileFilters();
-    }
+            // 🔥 Фиксируем сброс в appliedMobileFilters
+            if (typeof window.applyMobileFilters === 'function') {
+                window.applyMobileFilters();
+            }
         });
     }
     if (mobileMenuBack) { mobileMenuBack.style.display = 'none'; mobileMenuBack.addEventListener('click', () => { if (isFilterOpen) { revertSubMenuChanges(); closeSubMenu(); } else { closeMenu(false); } }); }
@@ -2457,22 +2467,22 @@ window.applyMobileFilters = function() {
             closeMenu(false); // Просто закрываем, без сброса
         });
     }
-   const mobileSubmitFilters = document.getElementById('mobileSubmitFilters');
-if (mobileSubmitFilters) {
-    mobileSubmitFilters.addEventListener('click', () => {
-        if (isFilterOpen) {
-            saveSubMenuChanges();
-            closeSubMenu();
-        }
-        applyFiltersToSystem();               // фиксируем appliedMobileFilters
-        updateMobileButtonsState();           // теперь читает appliedMobileFilters
-        filtersSnapshot = savedMobileFilters.map(f => ({ ...f })); // обновляем снимок
-        if (typeof window.updateMobileFilterButtons === 'function') {
-            window.updateMobileFilterButtons(); // обновляем кнопки-теги
-        }
-        closeMenu(false);
-    });
-}
+    const mobileSubmitFilters = document.getElementById('mobileSubmitFilters');
+    if (mobileSubmitFilters) {
+        mobileSubmitFilters.addEventListener('click', () => {
+            if (isFilterOpen) {
+                saveSubMenuChanges();
+                closeSubMenu();
+            }
+            applyFiltersToSystem();               // фиксируем appliedMobileFilters
+            updateMobileButtonsState();           // теперь читает appliedMobileFilters
+            filtersSnapshot = savedMobileFilters.map(f => ({ ...f })); // обновляем снимок
+            if (typeof window.updateMobileFilterButtons === 'function') {
+                window.updateMobileFilterButtons(); // обновляем кнопки-теги
+            }
+            closeMenu(false);
+        });
+    }
     if (openMobileFilters) { openMobileFilters.addEventListener('click', (e) => { e.stopPropagation(); if (isMenuOpen) { closeMenu(false); } else { openMenu(); } }); }
     if (mobileMenuOverlay) { mobileMenuOverlay.addEventListener('click', () => closeMenu(false)); }
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && isMenuOpen) { if (isFilterOpen) { revertSubMenuChanges(); closeSubMenu(); } else { closeMenu(false); } } });
@@ -2579,42 +2589,42 @@ function initMobileFilterButtons() {
                 }
                 break;
         }
-         if (typeof window.applyMobileFilters === 'function') {
-        window.applyMobileFilters();
-    }
+        if (typeof window.applyMobileFilters === 'function') {
+            window.applyMobileFilters();
+        }
         updateAllFilterButtons();
     }
 
-  function applyToggleFilter(toggleValue, isActive) {
-    const mainToggle = document.querySelector(`.filter-box-phone .toggle-filter[data-filter-name="${toggleValue}"]`);
-    if (mainToggle) {
-        if (mainToggle.checked !== isActive) {
-            mainToggle.checked = isActive;
-            mainToggle.dispatchEvent(new Event('change', { bubbles: true }));
+    function applyToggleFilter(toggleValue, isActive) {
+        const mainToggle = document.querySelector(`.filter-box-phone .toggle-filter[data-filter-name="${toggleValue}"]`);
+        if (mainToggle) {
+            if (mainToggle.checked !== isActive) {
+                mainToggle.checked = isActive;
+                mainToggle.dispatchEvent(new Event('change', { bubbles: true }));
+            }
         }
-    }
 
-    let subMenuId = '';
-    switch (toggleValue) {
-        case 'Самый прибыльный': subMenuId = 'mobileMenuFilterPrib'; break;
-        case 'Самый мощный': subMenuId = 'mobileMenuFilterMosn'; break;
-        case 'Бестселлер': subMenuId = 'mobileMenuFilterBets'; break;
-        case 'Скидка': subMenuId = 'mobileMenuFilterSkidka'; break;
-    }
-
-    if (subMenuId) {
-        const subToggle = document.querySelector(`#${subMenuId} .toggle-filter`);
-        if (subToggle && subToggle.checked !== isActive) {
-            subToggle.checked = isActive;
+        let subMenuId = '';
+        switch (toggleValue) {
+            case 'Самый прибыльный': subMenuId = 'mobileMenuFilterPrib'; break;
+            case 'Самый мощный': subMenuId = 'mobileMenuFilterMosn'; break;
+            case 'Бестселлер': subMenuId = 'mobileMenuFilterBets'; break;
+            case 'Скидка': subMenuId = 'mobileMenuFilterSkidka'; break;
         }
-    }
 
-    // Сразу применяем — toggle из панели кнопок применяется без меню
-    if (typeof window.applyMobileFilters === 'function') {
-        window.applyMobileFilters();
+        if (subMenuId) {
+            const subToggle = document.querySelector(`#${subMenuId} .toggle-filter`);
+            if (subToggle && subToggle.checked !== isActive) {
+                subToggle.checked = isActive;
+            }
+        }
+
+        // Сразу применяем — toggle из панели кнопок применяется без меню
+        if (typeof window.applyMobileFilters === 'function') {
+            window.applyMobileFilters();
+        }
+        updateAllFilterButtons();
     }
-    updateAllFilterButtons();
-}
     // Обходим все кнопки
     filterButtons.forEach(btn => {
         if (!btn.element) return;
@@ -2978,39 +2988,39 @@ function initBrandButtonsSync() {
     }
 
     // 🔥 Функция для добавления фильтра бренда (через кнопку)
-  function addBrandFilterFromButton(brandName, brandCount) {
-    window.isBrandButtonFilterActive = true;
-    isBrandButtonFilterActive = true;
-    activeBrandButtonName = brandName;
+    function addBrandFilterFromButton(brandName, brandCount) {
+        window.isBrandButtonFilterActive = true;
+        isBrandButtonFilterActive = true;
+        activeBrandButtonName = brandName;
 
-    clearAllBrandFilters();
-    toggleBrandCheckboxesVisibility(brandName);
+        clearAllBrandFilters();
+        toggleBrandCheckboxesVisibility(brandName);
 
-    if (catalogHomeCateg) catalogHomeCateg.style.display = 'none';
-    if (catalogBrandsSection) catalogBrandsSection.style.display = 'none';
+        if (catalogHomeCateg) catalogHomeCateg.style.display = 'none';
+        if (catalogBrandsSection) catalogBrandsSection.style.display = 'none';
 
-    updateBreadcrumbs(brandName, brandCount);
-    updateCatalogHeader(brandName, brandCount);
+        updateBreadcrumbs(brandName, brandCount);
+        updateCatalogHeader(brandName, brandCount);
 
-    syncBrandWithMobileFilters(brandName, true);
+        syncBrandWithMobileFilters(brandName, true);
 
-    const pcBrandCheckbox = document.querySelector(`.brand-checkbox[data-filter-name="${brandName}"]`);
-    if (pcBrandCheckbox && !pcBrandCheckbox.checked) {
-        pcBrandCheckbox.checked = true;
-        pcBrandCheckbox.dispatchEvent(new Event('change', { bubbles: true }));
+        const pcBrandCheckbox = document.querySelector(`.brand-checkbox[data-filter-name="${brandName}"]`);
+        if (pcBrandCheckbox && !pcBrandCheckbox.checked) {
+            pcBrandCheckbox.checked = true;
+            pcBrandCheckbox.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+
+        // 🔥 Фиксируем в appliedMobileFilters и обновляем кнопки-теги
+        if (typeof window.applyMobileFilters === 'function') {
+            window.applyMobileFilters();
+        }
+
+        if (typeof window.updatePcResetButtonVisibility === 'function') {
+            setTimeout(function () {
+                window.updatePcResetButtonVisibility();
+            }, 50);
+        }
     }
-
-    // 🔥 Фиксируем в appliedMobileFilters и обновляем кнопки-теги
-    if (typeof window.applyMobileFilters === 'function') {
-        window.applyMobileFilters();
-    }
-
-    if (typeof window.updatePcResetButtonVisibility === 'function') {
-        setTimeout(function () {
-            window.updatePcResetButtonVisibility();
-        }, 50);
-    }
-}
 
     // Добавляем обработчики для кнопок брендов
     brandButtons.forEach(button => {
@@ -3060,9 +3070,9 @@ function initBrandButtonsSync() {
         }
     }
 
-  document.addEventListener('mobileFiltersApplied', function () {
-    checkAndResetOnFilterClear();
-});
+    document.addEventListener('mobileFiltersApplied', function () {
+        checkAndResetOnFilterClear();
+    });
 
     // 🔥 Слушаем удаление фильтра через крестик в активных фильтрах
     document.addEventListener('click', function (e) {
@@ -3073,7 +3083,7 @@ function initBrandButtonsSync() {
         }
     });
 
-   
+
 }
 // Функция для управления кнопкой сброса на ПК
 function initPcResetButton() {
@@ -3193,9 +3203,9 @@ function initPcResetButton() {
         resetAllFiltersFull();
     });
 
-   document.addEventListener('mobileFiltersApplied', function () {
-    updateResetButtonVisibility();
-});
+    document.addEventListener('mobileFiltersApplied', function () {
+        updateResetButtonVisibility();
+    });
 
     // Наблюдаем за изменениями DOM для ПК фильтров
     const observer = new MutationObserver(function () {
@@ -4063,41 +4073,41 @@ function initMobileMenuFilterSub() {
 
         originalValues.set(menuElement.id, values);
     }
-function resetFilter(menuElement, filterType) {
-    if (filterType === 'range') {
-        const minInput = menuElement.querySelector('input[type="range"].minRange, input[type="range"]:first-of-type');
-        const maxInput = menuElement.querySelector('input[type="range"].maxRange, input[type="range"]:last-of-type');
-        if (minInput && maxInput) {
-            minInput.value = parseFloat(minInput.min);
-            maxInput.value = parseFloat(maxInput.max);
-            const minDisplay = menuElement.querySelector('.c-p-filter:first-child .c-p-filter-num');
-            const maxDisplay = menuElement.querySelector('.c-p-filter:last-child .c-p-filter-num');
-            if (minDisplay) minDisplay.textContent = minInput.min;
-            if (maxDisplay) maxDisplay.textContent = maxInput.max;
-            minInput.dispatchEvent(new Event('input', { bubbles: true }));
-            maxInput.dispatchEvent(new Event('input', { bubbles: true }));
+    function resetFilter(menuElement, filterType) {
+        if (filterType === 'range') {
+            const minInput = menuElement.querySelector('input[type="range"].minRange, input[type="range"]:first-of-type');
+            const maxInput = menuElement.querySelector('input[type="range"].maxRange, input[type="range"]:last-of-type');
+            if (minInput && maxInput) {
+                minInput.value = parseFloat(minInput.min);
+                maxInput.value = parseFloat(maxInput.max);
+                const minDisplay = menuElement.querySelector('.c-p-filter:first-child .c-p-filter-num');
+                const maxDisplay = menuElement.querySelector('.c-p-filter:last-child .c-p-filter-num');
+                if (minDisplay) minDisplay.textContent = minInput.min;
+                if (maxDisplay) maxDisplay.textContent = maxInput.max;
+                minInput.dispatchEvent(new Event('input', { bubbles: true }));
+                maxInput.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+        } else if (filterType === 'checkbox') {
+            menuElement.querySelectorAll('input[type="checkbox"]').forEach(cb => { cb.checked = false; });
+        } else if (filterType === 'switch') {
+            menuElement.querySelectorAll('.switch input[type="checkbox"]').forEach(s => { s.checked = false; });
+        } else if (filterType === 'sort') {
+            const options = menuElement.querySelectorAll('.custom-select-option');
+            const defaultOption = menuElement.querySelector('.custom-select-option[data-default="true"]');
+            options.forEach(opt => {
+                opt.classList.remove('active');
+                if (defaultOption && opt === defaultOption) opt.classList.add('active');
+            });
         }
-    } else if (filterType === 'checkbox') {
-        menuElement.querySelectorAll('input[type="checkbox"]').forEach(cb => { cb.checked = false; });
-    } else if (filterType === 'switch') {
-        menuElement.querySelectorAll('.switch input[type="checkbox"]').forEach(s => { s.checked = false; });
-    } else if (filterType === 'sort') {
-        const options = menuElement.querySelectorAll('.custom-select-option');
-        const defaultOption = menuElement.querySelector('.custom-select-option[data-default="true"]');
-        options.forEach(opt => {
-            opt.classList.remove('active');
-            if (defaultOption && opt === defaultOption) opt.classList.add('active');
-        });
-    }
 
-    const resetBtn = menuElement.querySelector('.mobile-menu-reset');
-    if (resetBtn) resetBtn.style.display = 'none';
+        const resetBtn = menuElement.querySelector('.mobile-menu-reset');
+        if (resetBtn) resetBtn.style.display = 'none';
 
-    // Только обновляем отображение внутри подменю — НЕ применяем к системе
-    if (typeof updateMobileActiveFiltersDisplay === 'function') {
-        updateMobileActiveFiltersDisplay();
+        // Только обновляем отображение внутри подменю — НЕ применяем к системе
+        if (typeof updateMobileActiveFiltersDisplay === 'function') {
+            updateMobileActiveFiltersDisplay();
+        }
     }
-}
 
     // Вспомогательная функция для получения типа фильтра по ID меню
     function getFilterTypeFromMenuId(menuId) {
@@ -4278,12 +4288,12 @@ function resetFilter(menuElement, filterType) {
                     const value = getActiveSortValue(menu);
                     const openBtn = document.getElementById(filter.openBtnId);
 
-                   
+
 
                     if (openBtn) {
                         openBtn.dataset.sortValue = value;
 
-                        if (value ) {
+                        if (value) {
                             openBtn.classList.add('active');
                         } else {
                             openBtn.classList.remove('active');
@@ -4292,21 +4302,21 @@ function resetFilter(menuElement, filterType) {
                 }
 
                 if (filter.type === 'range') {
-        syncMainRangeFromSub(filter.menuId);
-    } else if (filter.type === 'checkbox') {
-        syncMainCheckboxFromSub(filter.menuId);
-    } else if (filter.type === 'switch') {
-        syncMainToggleFromSub(filter.menuId);
-    }
+                    syncMainRangeFromSub(filter.menuId);
+                } else if (filter.type === 'checkbox') {
+                    syncMainCheckboxFromSub(filter.menuId);
+                } else if (filter.type === 'switch') {
+                    syncMainToggleFromSub(filter.menuId);
+                }
 
-    applyFilter(menu, filter.type);
+                applyFilter(menu, filter.type);
 
-    // Применяем к системе только здесь
-    if (typeof window.applyMobileFilters === 'function') {
-        window.applyMobileFilters();
-    }
+                // Применяем к системе только здесь
+                if (typeof window.applyMobileFilters === 'function') {
+                    window.applyMobileFilters();
+                }
 
-    closeAllMenus();
+                closeAllMenus();
             });
         }
 
